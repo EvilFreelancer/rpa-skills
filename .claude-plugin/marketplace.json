@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Pavel Rykov's agent-skills marketplace for Claude Code, OpenAI Codex, Cursor, Kimi Code CLI and other agents.",
-    "version": "2.9.3"
+    "version": "2.9.4"
   },
   "plugins": [
     {
@@ -64,8 +64,8 @@
         "url": "https://github.com/EvilFreelancer/logika.git",
         "ref": "main"
       },
-      "description": "Classical formal logic from G. Chelpanov's textbook: concepts, judgments, syllogisms, induction, fallacies, laws of thought.",
-      "version": "2.1.1",
+      "description": "Classical formal logic from G. Chelpanov's textbook: concepts, judgments, syllogisms, induction, fallacies, laws of thought. Two text modes — logical review (logika:review, analysis-only report) and argument fixing (rewrite with corrected logic) — plus solving logic textbook problems. Includes Russian-language guides and a supplementary third-element check for causal claims.",
+      "version": "2.1.2",
       "category": "reasoning",
       "license": "MIT"
     },
