@@ -73,17 +73,51 @@ mkdir -p "$SKILLS_DIR"
 echo "Installing RPA Skills into: $SKILLS_DIR"
 echo
 
+check_logika() {
+  local dest="$1" refs path
+  # Read the committed tree, not the sparse working tree or index.
+  if ! refs=$(git -C "$dest" ls-tree -r --name-only HEAD -- references/) ||
+     [ -z "$refs" ] || [ ! -f "$dest/SKILL.md" ]; then
+    echo "  ! expected SKILL.md and tracked references in $dest" >&2
+    return 1
+  fi
+  while IFS= read -r path; do
+    if [ ! -f "$dest/$path" ]; then
+      echo "  ! missing $dest/$path; check for a sparse checkout or local deletions" >&2
+      echo "    https://github.com/EvilFreelancer/logika#codex-standalone-installation" >&2
+      return 1
+    fi
+  done <<< "$refs"
+}
+
+failed=0
 for name in "${SKILLS[@]}"; do
   dest="$SKILLS_DIR/$name"
   url="https://github.com/$OWNER/$name.git"
   if [ -d "$dest/.git" ]; then
     echo "↻ updating $name"
-    git -C "$dest" pull --ff-only --quiet || echo "  ! could not fast-forward $name (local changes?)" >&2
+    if ! git -C "$dest" pull --ff-only --quiet; then
+      echo "  ! could not fast-forward $name (local changes?)" >&2
+      failed=1
+      continue
+    fi
   else
     echo "↓ cloning  $name"
-    git clone --depth 1 --quiet "$url" "$dest" || echo "  ! failed to clone $name ($url)" >&2
+    if ! git clone --depth 1 --quiet "$url" "$dest"; then
+      echo "  ! failed to clone $name ($url)" >&2
+      failed=1
+      continue
+    fi
+  fi
+  if [ "$name" = logika ] && ! check_logika "$dest"; then
+    failed=1
   fi
 done
+
+if [ "$failed" -ne 0 ]; then
+  echo "Some skills could not be installed or updated. See errors above." >&2
+  exit 1
+fi
 
 echo
 echo "Done. Reload your agent to pick up the skills:"

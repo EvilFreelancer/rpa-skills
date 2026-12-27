@@ -123,8 +123,17 @@ Every skill repo keeps its `SKILL.md` at the repo root, so you can clone one str
 The directory name must match the `name` field in `SKILL.md`:
 
 ```bash
-git clone https://github.com/EvilFreelancer/logika ~/.agents/skills/logika
+git clone --depth 1 https://github.com/EvilFreelancer/logika.git ~/.agents/skills/logika
 ```
+
+Keep `references/` alongside `SKILL.md`. A root-only sparse checkout omits these files, and
+`git pull` does not change the sparse checkout rules. After cloning or updating Logika, `install.sh`
+checks the reference files listed in the installed commit. It reports an incomplete checkout without
+moving the directory or changing your sparse checkout settings. If any install or update fails,
+the script finishes the remaining skills and exits with a nonzero status.
+
+For a dedicated sparse clone, follow [Logika's recovery instructions](https://github.com/EvilFreelancer/logika#codex-standalone-installation)
+and rerun `./install.sh logika`. For a copy without Git metadata, back it up and reinstall into an unused directory.
 
 ## Typical skill layout
 
