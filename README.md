@@ -23,7 +23,7 @@ paste the same long instructions into chat every time.
 | [/rpa-gen-rules](https://github.com/EvilFreelancer/rpa-gen-rules) | Create or refresh root `AGENTS.md`, native **Cursor** and **Claude Code** rules, and the **Codex** project hook that attaches Cursor rules without a separate manual index. Includes layered architecture, BDD/TDD, and mandatory Rules Sync for deliberate mirrors. |
 | [/rpa-feat](https://github.com/EvilFreelancer/rpa-feat) | Add a feature strictly **by BDD**: plan, tests (**red**), implementation (**green**), full run, docs and examples, **linter** at the end. **Requires** a clear task. |
 | [/rpa-bugfix](https://github.com/EvilFreelancer/rpa-bugfix) | **Reproduction test** first, then fix, full test run, **short report**. **Requires** a clear bug description. |
-| [/logika](https://github.com/EvilFreelancer/logika) | Classical formal logic from G. Chelpanov's textbook (concepts, judgments, syllogisms, induction, fallacies). |
+| [/logika](https://github.com/EvilFreelancer/logika) | Review and improve arguments using G. Chelpanov's classical logic. Solve textbook problems and check causal claims with a supplementary third-element heuristic. |
 | [/token-cost](https://github.com/EvilFreelancer/token-cost) | Estimate the **floor cost** of a self-hosted LLM token (electricity + hardware amortization), not the market price. |
 | [/mikrotik-config-gen](https://github.com/EvilFreelancer/mikrotik-config-gen) | Generate secure **MikroTik RouterOS v7** configs from plain language, or **review and harden** an existing `/export`. Hardening baseline, four presets, per-model device reference, offline validator. |
 | [/screenshotting-gui](https://github.com/EvilFreelancer/screenshotting-gui) | Capture clean, repeatable screenshots of a **GUI desktop app** (IDEs, browsers, native apps) on an isolated **Xvfb** display, driven with **python-Xlib** (XTEST), annotated with **ImageMagick** (highlight box, crop, arrow). Never touches the operator's live desktop. |
@@ -119,42 +119,38 @@ Then reload the Cursor window (`Cmd/Ctrl+Shift+P` → *Developer: Reload Window*
 
 ### A single skill, by hand
 
-For a flat skill repository, clone it directly into a skills root. The directory name must match the
-`name` field in `SKILL.md`:
+Every skill repo keeps its `SKILL.md` at the repo root, so you can clone one straight into a skills root.
+The directory name must match the `name` field in `SKILL.md`:
 
 ```bash
-git clone https://github.com/EvilFreelancer/rpa-init ~/.agents/skills/rpa-init
+git clone --depth 1 https://github.com/EvilFreelancer/logika.git ~/.agents/skills/logika
 ```
 
-Logika is a plugin repository with its skill under `skills/logika/`; copy that skill directory itself:
+Keep `references/` alongside `SKILL.md`. A root-only sparse checkout omits these files, and
+`git pull` does not change the sparse checkout rules. After cloning or updating Logika, `install.sh`
+checks the reference files listed in the installed commit. It reports an incomplete checkout without
+moving the directory or changing your sparse checkout settings. If any install or update fails,
+the script finishes the remaining skills and exits with a nonzero status.
 
-```bash
-git clone https://github.com/EvilFreelancer/logika logika-repo
-mkdir -p ~/.agents/skills
-cp -R logika-repo/skills/logika ~/.agents/skills/logika
-```
+For a dedicated sparse clone, follow [Logika's recovery instructions](https://github.com/EvilFreelancer/logika#codex-standalone-installation)
+and rerun `./install.sh logika`. For a copy without Git metadata, back it up and reinstall into an unused directory.
 
 ## Typical skill layout
 
 ```
-<flat-skill-repository>/
+<skill>/
 ├─ .claude-plugin/
-│  └─ plugin.json        # optional plugin manifest (name, version, description, platform settings)
+│  └─ plugin.json        # plugin manifest (name, version, description) — no skills field
 ├─ SKILL.md              # YAML frontmatter + agent instructions (canonical, loaded from the repo root)
 ├─ references/ | scripts/   # optional bundled assets, referenced relative to SKILL.md
 ├─ README.md             # human overview
 └─ LICENSE
 ```
 
-Plugin repositories may instead contain one or more skill folders, each with its own `SKILL.md` and
-supporting files. Logika uses `skills/logika/`; `install.sh` maps that nested directory into the normal
-`<skills-root>/logika/` location.
-
 A plugin with `SKILL.md` at the repo root, no `skills/` directory, and no `skills` field in `plugin.json`
-is also loaded by Claude Code (v2.1.142+) as a single-skill plugin; the invocation name comes from the
-`name` field in `SKILL.md`. For cross-platform plugins with supporting files or multiple skills, use
-`skills/<name>/SKILL.md`. Logika follows that layout; the folder installer maps its `skills/logika/`
-directory into `<skills-root>/logika/`.
+is loaded by Claude Code (v2.1.142+) as a single-skill plugin; the invocation name comes from the `name`
+field in `SKILL.md`. That name should match the slash command — the `rpa-*` skills use hyphenated names
+such as `/rpa-init`.
 
 ## Making the agent use a skill
 
